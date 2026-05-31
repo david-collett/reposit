@@ -1,0 +1,11 @@
+{
+  "domain": "reposit",
+  "name": "Reposit Power",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/david-collett/reposit",
+  "iot_class": "cloud_polling",
+  "requirements": [],
+  "version": "1.0.0"
+}

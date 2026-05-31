@@ -1,0 +1,26 @@
+{
+  "title": "Reposit",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Reposit",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "confirm": {
+        "title": "Confirm Reposit Account",
+        "description": "Do you want to add the Reposit account for {given_name} {surname} (Key: {user_key})?"
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid authentication",
+      "missing_user_key": "Could not find user key in account response",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "Account is already configured"
+    }
+  }
+}

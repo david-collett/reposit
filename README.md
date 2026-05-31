@@ -1,4 +1,4 @@
-# Home Assistant plugin for Reposit Power
+# Home Assistant integration for Reposit Power
 
 This integration is for reposit power customers in Australia.
 

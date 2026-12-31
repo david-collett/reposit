@@ -1,10 +1,11 @@
 import logging
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN, UPDATE_INTERVAL_DAY, UPDATE_INTERVAL_NOW, UPDATE_INTERVAL_MONTH
-from .client import RepositClient
+from .client import RepositClient, RepositAuthError
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -26,6 +27,8 @@ class RepositDayCoordinator(DataUpdateCoordinator):
         """Fetch data from API endpoint."""
         try:
             return await self.client.get_day_summary(self.user_key)
+        except RepositAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
         except Exception as err:
             raise UpdateFailed(f"Error communicating with API: {err}")
 
@@ -47,6 +50,8 @@ class RepositNowCoordinator(DataUpdateCoordinator):
         """Fetch data from API endpoint."""
         try:
             return await self.client.get_now_summary(self.user_key)
+        except RepositAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
         except Exception as err:
             raise UpdateFailed(f"Error communicating with API: {err}")
 
@@ -68,5 +73,7 @@ class RepositMonthCoordinator(DataUpdateCoordinator):
         """Fetch data from API endpoint."""
         try:
             return await self.client.get_month_baseline()
+        except RepositAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
         except Exception as err:
             raise UpdateFailed(f"Error communicating with API: {err}")

@@ -1,6 +1,8 @@
 import logging
 import aiohttp
 
+from homeassistant.util import dt as dt_util
+
 from .const import URL_LOGIN, URL_ACCOUNT, get_day_summary_url, get_now_summary_url
 
 _LOGGER = logging.getLogger(__name__)
@@ -22,9 +24,12 @@ class RepositClient:
             URL_LOGIN,
             json={"username": self._username, "password": self._password}
         )
-        if resp.status != 200:
+        # Only rejected credentials should prompt the user to log in again.
+        # Anything else, such as a server error, is retried as normal.
+        if resp.status in (400, 401, 403):
             text = await resp.text()
             raise RepositAuthError(f"Login failed: {resp.status} {text}")
+        resp.raise_for_status()
         
         data = await resp.json()
         self._token = data.get("access_token")
@@ -62,8 +67,7 @@ class RepositClient:
         return await self._request("GET", get_now_summary_url(user_key))
 
     async def get_month_baseline(self):
-        from datetime import datetime
-        now = datetime.now()
+        now = dt_util.now()
         year_str = now.strftime("%Y")
         month_str = now.strftime("%m")
         url = f"https://api.repositpower.com/app/baseline?start={year_str}-{month_str}&period=month"

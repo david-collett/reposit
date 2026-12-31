@@ -12,6 +12,14 @@
       "confirm": {
         "title": "Confirm Reposit Account",
         "description": "Do you want to add the Reposit account for {given_name} {surname} (Key: {user_key})?"
+      },
+      "reauth_confirm": {
+        "title": "Log in to Reposit again",
+        "description": "Reposit rejected the saved login. Enter your current details.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
       }
     },
     "error": {
@@ -20,7 +28,9 @@
       "unknown": "Unexpected error"
     },
     "abort": {
-      "already_configured": "Account is already configured"
+      "already_configured": "Account is already configured",
+      "reauth_successful": "Login updated",
+      "wrong_account": "That login belongs to a different Reposit account"
     }
   }
 }

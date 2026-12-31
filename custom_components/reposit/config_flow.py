@@ -3,6 +3,7 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant import config_entries
+from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DOMAIN, CONF_USERNAME, CONF_PASSWORD, CONF_USER_KEY
@@ -46,8 +47,13 @@ class RepositConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     _LOGGER.error("Could not find userKey in account response: %s", account_response)
                     errors["base"] = "missing_user_key"
                 else:
+                    self._async_abort_entries_match(
+                        {CONF_USER_KEY: self.account_data["userKey"]}
+                    )
                     return await self.async_step_confirm()
 
+            except AbortFlow:
+                raise
             except RepositAuthError:
                 errors["base"] = "invalid_auth"
             except Exception as e:
@@ -78,4 +84,43 @@ class RepositConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "user_key": self.account_data.get('userKey', 'Unknown')
             },
             data_schema=vol.Schema({}),
+        )
+
+    async def async_step_reauth(self, entry_data: dict[str, Any]):
+        """Start reauthentication after the login is rejected."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(self, user_input: dict[str, Any] | None = None):
+        """Ask for new credentials and check them."""
+        errors = {}
+        entry = self._get_reauth_entry()
+
+        if user_input is not None:
+            session = async_get_clientsession(self.hass)
+            client = RepositClient(
+                user_input[CONF_USERNAME], user_input[CONF_PASSWORD], session
+            )
+
+            try:
+                await client.login()
+                account = await client.get_account()
+            except RepositAuthError:
+                errors["base"] = "invalid_auth"
+            except Exception:
+                _LOGGER.exception("Unexpected exception during reauthentication")
+                errors["base"] = "unknown"
+            else:
+                if account.get("userKey") != entry.data[CONF_USER_KEY]:
+                    return self.async_abort(reason="wrong_account")
+                return self.async_update_reload_and_abort(
+                    entry, data_updates=user_input
+                )
+
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=self.add_suggested_values_to_schema(
+                STEP_USER_DATA_SCHEMA,
+                {CONF_USERNAME: entry.data[CONF_USERNAME]},
+            ),
+            errors=errors,
         )
